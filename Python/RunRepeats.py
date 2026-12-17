@@ -154,37 +154,8 @@ def call_generateSP(entry,configFile):
     # Output
     return entry,t,errorOcurred
 
-def printLogHeader(logPath):
-    """
-    printLogHeader() prints the details of the parallel job to the log file.
-    To avoid unecessarily heavy code, this function accesses variables outside
-    of its scope, which are not global and are not changed inside it.
 
-    Arguments
-    ---------
-    logPath : string
-        Path to the log file.
-    Returns
-    -------
-    None.
-
-    """
-    # Create log file
-    with open(logPath,'a') as logFile:
-        logFile.write('Initializing serial task...\n')
-        logFile.write('\tMain folder: '+mainFolder+'\n')
-        # logFile.write('\tMolecule list: '+identifierListPath+'\n')
-        logFile.write('\tNumber of threads per job: '+str(np_NWChem)+'\n')
-        logFile.write('\tNWChem configuration file: '+nwchemConfig+'\n')
-        logFile.write('\tDo COSMO: '+str(doCOSMO)+'\n')
-        if doCOSMO:
-            logFile.write('\tAveraging radius: '+str(avgRadius)+'\n')
-            logFile.write('\tSigma bins: '+str(sigmaBins)+'\n')
-        logFile.write('Initialization complete.\n')
-    # Output
-    return None
-
-def printMessage(logPath, message):
+def printMessage(logPath, message, append=True):
     """
     prints a provided message to the screen and to the logfile.
 
@@ -194,14 +165,17 @@ def printMessage(logPath, message):
         Path to the log file.
     message : string
         Message to be printed/saved.
+    append : bool
+        whether to append message to existing log file or create a new one
 
     Returns
     -------
     None.
     """
     print(message)
+    mode = 'a' if append else 'w'
     try:
-        with open(logPath,'a') as logFile:
+        with open(logPath, mode) as logFile:
             logFile.write(message)
     except FileNotFoundError:
         pass
@@ -348,7 +322,7 @@ def parseUserArgs(userArgs):
     logPath=os.path.join(mainFolder,'job.log')
     
     # Process user arguments and replace with defaults if not provided
-    printMessage(logPath,'\nProcessing user arguments...')
+    printMessage(logPath,'\nProcessing user arguments...', append=False)
 
     # Check validity of input geometry and identifier options
     if userArgs.idtype.lower()=="mol2":
