@@ -15,7 +15,6 @@ Sections
     . Auxiliary Functions
         . getInitialConformer()
         . generateCustomMMFF()
-        . retrieveConformer()
 
 Last edit: 2025-01-29
 Author: Dinis Abranches, Fathya Salih
@@ -96,11 +95,9 @@ def generateConformer(smilesString,xyzPath=None,calc_energy=False):
             # Calculate conformer energy
             molEnergy=ff.CalcEnergy()
         except ValueError as e:
-            # if "bad conf" in str(e).lower():
-            print(str(e))
             if "Bad Conformer Id" in str(e):
                 molecule=retrieveConformer(smilesString)
-                molEnergy=1e3+n # Placeholder of high energy since MMFF is not 
+                molEnergy=1e3   # Placeholder of high energy since MMFF is not 
                                 # defined for molecule at hand
             else:
                 raise ValueError(e)
@@ -185,11 +182,7 @@ def getInitialConformer(smilesString,randomSeed=42,xyzPath=None):
     # Add hydrogens to molecule object
     molecule=AllChem.AddHs(molecule)
     # Generate initial 3D structure of the molecule
-    embedStatus=AllChem.EmbedMolecule(molecule,randomSeed=randomSeed)
-    if embedStatus != 0:
-        molecule=retrieveConformer(smilesString)
-        if xyzPath is not None: Chem.MolToXYZFile(molecule,xyzPath)
-        return molecule
+    AllChem.EmbedMolecule(molecule,randomSeed=randomSeed)
     # Minimize initial guess with MMFF
     AllChem.MMFFOptimizeMolecule(molecule,maxIters=1000)
     # If an XYZ file is requested, save XYZ file
